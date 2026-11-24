@@ -54,6 +54,10 @@ pub(super) fn build_bwrap_argv_with_read_only_roots(
 
     let mut args = vec!["bwrap".to_string()];
     push_runtime_mounts(&mut args);
+    // A later `--tmpfs /tmp` hides a workspace that lives under `/tmp`.
+    // Mount the empty tmpfs first. Workspace binds that follow stay visible.
+    args.push("--tmpfs".into());
+    args.push("/tmp".into());
 
     let cwd = policy
         .cwd
@@ -115,8 +119,6 @@ pub(super) fn build_bwrap_argv_with_read_only_roots(
     args.push("/dev".into());
     args.push("--proc".into());
     args.push("/proc".into());
-    args.push("--tmpfs".into());
-    args.push("/tmp".into());
 
     if isolate_network {
         args.push("--unshare-net".into());
@@ -660,8 +662,7 @@ fn workspace_policy(policy: &ExecPolicy) -> Result<ExecPolicy, SandboxError> {
         allow_network: false,
         env: policy.env.clone(),
         max_output_bytes: policy.max_output_bytes,
-
-        env_overrides: Vec::new(),
+        env_overrides: policy.env_overrides.clone(),
     })
 }
 
