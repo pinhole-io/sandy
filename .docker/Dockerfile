@@ -1,5 +1,5 @@
 # Build stage
-FROM rustlang/rust:nightly AS builder
+FROM rust:1.100.1-bookworm AS builder
 
 # Install build dependencies
 RUN apt-get update && apt-get install -y \

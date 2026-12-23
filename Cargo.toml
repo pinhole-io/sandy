@@ -2,6 +2,7 @@
 name = "sandy"
 version = "1.0.0"
 edition = "2021"
+resolver = "3"
 rust-version = "1.100"
 license = "MIT"
 description = "Sandboxed Python, JavaScript, and shell execution"
@@ -52,4 +53,20 @@ name = "firecracker_integration"
 path = "tests/firecracker_integration.rs"
 required-features = ["firecracker"]
 
-[lints]
+[lints.clippy]
+expect_used = "warn"
+unwrap_used = "warn"
+
+[profile.dev]
+debug = "limited"
+split-debuginfo = "unpacked"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+strip = "symbols"
+overflow-checks = true

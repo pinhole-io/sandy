@@ -30,7 +30,7 @@ help: ## Show targets
 test: test-rust test-python ## Run Rust and Python tests
 
 test-rust: ## Run cargo test
-	cargo test $(CARGO_TEST_FLAGS)
+	cargo test --locked $(CARGO_TEST_FLAGS)
 
 test-python: ## Run pytest (needs uv; installs dev extra on first run)
 	uv run --extra dev pytest $(PYTEST_ARGS)
@@ -43,7 +43,7 @@ firecracker-kernel: ## Fetch the current Firecracker CI kernel
 
 firecracker-rootfs: ## Build the Firecracker ext4 rootfs
 	rustup target add $(FIRECRACKER_TARGET)
-	cargo build --release --no-default-features --features firecracker --target $(FIRECRACKER_TARGET)
+	cargo build --locked --release --no-default-features --features firecracker --target $(FIRECRACKER_TARGET)
 	if [ "$$(id -u)" -eq 0 ]; then \
 		FIRECRACKER_TARGET="$(FIRECRACKER_TARGET)" .firecracker/build-rootfs.sh; \
 	else \

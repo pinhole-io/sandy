@@ -2,6 +2,8 @@
 name = "sandy_js"
 version = "1.0.0"
 edition = "2021"
+rust-version = "1.100"
+resolver = "3"
 license = "MIT"
 description = "Node.js and Bun bindings for Sandy shell sandboxing"
 repository = "https://github.com/pinhole-io/sandy"
@@ -25,3 +27,7 @@ tokio = { version = "1", features = ["rt-multi-thread"] }
 
 [build-dependencies]
 napi-build = "2"
+
+[lints.clippy]
+expect_used = "warn"
+unwrap_used = "warn"
