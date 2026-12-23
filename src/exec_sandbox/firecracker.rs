@@ -162,6 +162,14 @@ fn decode_hex(value: &str) -> Result<Vec<u8>, SandboxError> {
         .collect()
 }
 
+fn encode_hex(bytes: &[u8]) -> String {
+    let mut result = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        result.push_str(&format!("{byte:02x}"));
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use std::io::Write;
@@ -212,12 +220,4 @@ mod tests {
         let names = String::from_utf8(listed.stdout).expect("utf8");
         assert!(!names.contains(".git"), "{names}");
     }
-}
-
-fn encode_hex(bytes: &[u8]) -> String {
-    let mut result = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
-        result.push_str(&format!("{byte:02x}"));
-    }
-    result
 }

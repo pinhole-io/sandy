@@ -558,8 +558,16 @@ fn refresh_vm_info(mut info: FirecrackerVmInfo) -> FirecrackerVmInfo {
 fn process_alive(pid: u32) -> bool {
     #[cfg(target_os = "linux")]
     {
-        let result = unsafe { libc::kill(pid as libc::pid_t, 0) };
-        result == 0 || std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM)
+        let Ok(raw) = i32::try_from(pid) else {
+            return false;
+        };
+        let Some(pid) = rustix::process::Pid::from_raw(raw) else {
+            return false;
+        };
+        match rustix::process::test_kill_process(pid) {
+            Ok(()) => true,
+            Err(error) => error.kind() == std::io::ErrorKind::PermissionDenied,
+        }
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -571,12 +579,20 @@ fn process_alive(pid: u32) -> bool {
 fn terminate_process(pid: u32, force: bool) -> Result<(), FirecrackerError> {
     #[cfg(target_os = "linux")]
     {
-        let signal = if force { libc::SIGKILL } else { libc::SIGTERM };
-        let result = unsafe { libc::kill(pid as libc::pid_t, signal) };
-        if result < 0 {
-            let error = std::io::Error::last_os_error();
+        let Ok(raw) = i32::try_from(pid) else {
+            return Ok(());
+        };
+        let Some(pid) = rustix::process::Pid::from_raw(raw) else {
+            return Ok(());
+        };
+        let signal = if force {
+            rustix::process::Signal::KILL
+        } else {
+            rustix::process::Signal::TERM
+        };
+        if let Err(error) = rustix::process::kill_process(pid, signal) {
             if error.kind() != std::io::ErrorKind::NotFound {
-                return Err(FirecrackerError::Io(error));
+                return Err(FirecrackerError::Io(error.into()));
             }
         }
         Ok(())

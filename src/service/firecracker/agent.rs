@@ -1,9 +1,11 @@
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
-use std::os::fd::FromRawFd;
+use std::os::fd::OwnedFd;
 use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::process::{Command, Stdio};
+
+use socket2::{Domain, SockAddr, Socket, Type};
 
 use super::protocol::{GuestRequest, GuestResponse};
 
@@ -13,7 +15,8 @@ const VMADDR_CID_ANY: u32 = u32::MAX;
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let listener = bind_vsock(AGENT_PORT)?;
     loop {
-        let (stream, _) = listener.accept()?;
+        let (conn, _) = listener.accept()?;
+        let stream = UnixStream::from(OwnedFd::from(conn));
         if let Err(error) = handle_connection(stream) {
             tracing::warn!("Firecracker guest agent request failed: {error}");
         }
@@ -142,34 +145,11 @@ fn run_shell(
     ))
 }
 
-fn bind_vsock(port: u32) -> Result<std::os::unix::net::UnixListener, Box<dyn std::error::Error>> {
-    let fd = unsafe { libc::socket(libc::AF_VSOCK, libc::SOCK_STREAM, 0) };
-    if fd < 0 {
-        return Err(std::io::Error::last_os_error().into());
-    }
-
-    let mut address: libc::sockaddr_vm = unsafe { std::mem::zeroed() };
-    address.svm_family = libc::AF_VSOCK as libc::sa_family_t;
-    address.svm_port = port;
-    address.svm_cid = VMADDR_CID_ANY;
-    let result = unsafe {
-        libc::bind(
-            fd,
-            (&address as *const libc::sockaddr_vm).cast(),
-            std::mem::size_of::<libc::sockaddr_vm>() as libc::socklen_t,
-        )
-    };
-    if result < 0 {
-        let error = std::io::Error::last_os_error();
-        unsafe { libc::close(fd) };
-        return Err(error.into());
-    }
-    if unsafe { libc::listen(fd, 16) } < 0 {
-        let error = std::io::Error::last_os_error();
-        unsafe { libc::close(fd) };
-        return Err(error.into());
-    }
-    Ok(unsafe { std::os::unix::net::UnixListener::from_raw_fd(fd) })
+fn bind_vsock(port: u32) -> Result<Socket, Box<dyn std::error::Error>> {
+    let socket = Socket::new(Domain::VSOCK, Type::STREAM, None)?;
+    socket.bind(&SockAddr::vsock(VMADDR_CID_ANY, port))?;
+    socket.listen(16)?;
+    Ok(socket)
 }
 
 fn decode_hex(value: &str) -> Result<Vec<u8>, String> {
