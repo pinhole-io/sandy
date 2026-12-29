@@ -296,6 +296,7 @@ Package notes: [sandy-js/README.md](sandy-js/README.md).
 ```bash
 cargo fmt
 cargo clippy --all-targets --all-features -- -D warnings
+bash scripts/check-max-lines.sh
 make test
 ```
 

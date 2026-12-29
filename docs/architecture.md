@@ -48,7 +48,7 @@ In Docker mode, the host process uses `DockerService`. The container entrypoint 
 | `src/cli/` | Clap types and one module per subcommand |
 | `src/exec_sandbox/` | Shell sandbox: `CommandSandbox`, `NoneSandbox`, `BubblewrapSandbox`, optional Docker and Firecracker shells |
 | `src/service/mod.rs` | `PythonExecutionService` |
-| `src/service/js.rs` | `JsExecutionService` |
+| `src/service/js/mod.rs` | `JsExecutionService` |
 | `src/service/docker/` | `DockerService` and `DockerConfig`. Requires the `docker` feature. |
 | `src/service/firecracker/` | `FirecrackerService`, the vsock protocol, and the guest agent. Requires the `firecracker` feature. |
 | `python/sandy/` | Python package. Wraps `sandy._native`. |

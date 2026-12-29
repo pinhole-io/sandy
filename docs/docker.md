@@ -109,7 +109,7 @@ print(httpx.get("https://httpbin.org/get", timeout=10.0).status_code)
 
 ## Timeouts and polling (implementation constants)
 
-These are defined on `DockerService` in `src/service/docker/service.rs`:
+These are defined on `DockerService` in `src/service/docker/service/mod.rs`:
 
 | Constant | Value | Role |
 |----------|-------|------|

@@ -60,7 +60,7 @@ Scripts may use **uv inline dependency** comments as supported by uv.
 
 ## `JsExecutionError`
 
-`#[derive(Error)]` enum in `src/service/js.rs`:
+`#[derive(Error)]` enum in `src/service/js/mod.rs`:
 
 | Variant | When |
 |---------|------|

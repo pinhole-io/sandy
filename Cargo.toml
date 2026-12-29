@@ -54,7 +54,19 @@ path = "tests/firecracker_integration.rs"
 required-features = ["firecracker"]
 
 [lints.clippy]
+dbg_macro = "warn"
+exit = "warn"
 expect_used = "warn"
+get_unwrap = "warn"
+indexing_slicing = "warn"
+mem_forget = "warn"
+panic = "warn"
+string_slice = "warn"
+todo = "warn"
+too_many_arguments = "warn"
+type_complexity = "warn"
+unimplemented = "warn"
+unwrap_in_result = "warn"
 unwrap_used = "warn"
 
 [profile.dev]
