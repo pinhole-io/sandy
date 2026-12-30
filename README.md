@@ -11,6 +11,8 @@ Sandy runs code on the host, in Docker, or in a Firecracker microVM. The Rust li
 
 [Quick start](#quick-start) · [Install](#install) · [CLI](docs/cli-reference.md) · [Docker](docs/docker.md) · [Firecracker](docs/firecracker.md) · [API](docs/api.md)
 
+Writing: [If the sandbox is missing, the agent tool stays off](https://blog.nyoung.dev/posts/if-the-sandbox-is-missing-the-tool-does-not-run/)
+
 ## Contents
 
 - [Requirements](#requirements)
